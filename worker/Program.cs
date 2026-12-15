@@ -14,9 +14,17 @@ namespace Worker
     {
         public static int Main(string[] args)
         {
+            // Same variable names as the course's worker image (POSTGRES_HOST/USERNAME/PASSWORD),
+            // plus POSTGRES_DB. Fallbacks = the old hardcoded values (compose and k8s/ keep working).
+            var dbHost = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "db";
+            var dbUser = Environment.GetEnvironmentVariable("POSTGRES_USERNAME") ?? "postgres";
+            var dbPassword = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "postgres";
+            var dbName = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "postgres";
+            // Built once, used for the first connection and for reconnections
+            var pgConnString = $"Server={dbHost};Username={dbUser};Password={dbPassword};Database={dbName};";
             try
             {
-                var pgsql = OpenDbConnection("Server=db;Username=postgres;Password=postgres;");
+                var pgsql = OpenDbConnection(pgConnString);
                 var redisConn = OpenRedisConnection("redis");
                 var redis = redisConn.GetDatabase();
 
@@ -46,7 +54,7 @@ namespace Worker
                         if (!pgsql.State.Equals(System.Data.ConnectionState.Open))
                         {
                             Console.WriteLine("Reconnecting DB");
-                            pgsql = OpenDbConnection("Server=db;Username=postgres;Password=postgres;");
+                            pgsql = OpenDbConnection(pgConnString);
                         }
                         else
                         { // Normal +1 vote requested
