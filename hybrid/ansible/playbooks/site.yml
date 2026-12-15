@@ -1,0 +1,2 @@
+- name: deploy db
+  ansible.builtin.import_playbook: postgres.yml

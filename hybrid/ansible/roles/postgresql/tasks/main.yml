@@ -1,0 +1,6 @@
+- name: install dependencies and run postgresql service
+  ansible.builtin.import_tasks: install.yml
+
+- name: database operations
+  ansible.builtin.import_tasks: database.yml
+  become_user: postgres

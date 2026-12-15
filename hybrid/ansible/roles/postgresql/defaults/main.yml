@@ -1,0 +1,19 @@
+---
+# Defaults for the postgresql role (lowest precedence: override them in the
+# inventory's group_vars/host_vars or with -e).
+
+# Database and application user
+postgresql_db_name: voting_db
+postgresql_db_user: db_user
+# postgresql_db_password has no default on purpose: it is a secret and must be
+# provided by the inventory (inventories/group_vars/all/vault.yml).
+
+# pg_hba.conf: hardcoded for Ubuntu 24.04 (PostgreSQL 16), from
+#   sudo -u postgres psql -c "SHOW hba_file;"
+# To be computed at runtime later.
+postgresql_hba_file: /etc/postgresql/16/main/pg_hba.conf
+postgresql_hba_address: all
+postgresql_hba_method: md5
+
+# Interfaces the server listens on (postgresql.conf, via ALTER SYSTEM)
+postgresql_listen_addresses: "0.0.0.0"

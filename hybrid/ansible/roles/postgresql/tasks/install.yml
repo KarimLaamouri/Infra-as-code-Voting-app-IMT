@@ -1,0 +1,16 @@
+- name: install python3-psycopg2
+  ansible.builtin.apt:
+    name: python3-psycopg2
+    state: present
+    update_cache: true
+
+- name: install postgresql
+  ansible.builtin.apt:
+    name: postgresql
+    state: present
+
+- name: start postgresql service
+  ansible.builtin.systemd_service:
+    name: postgresql
+    state: started
+    enabled: true
