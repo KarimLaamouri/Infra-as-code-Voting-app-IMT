@@ -1,0 +1,45 @@
+# Dump the database on the VM and copy it to hybrid/ansible/backups/ on the laptop.
+# Usage: ansible-playbook playbooks/backup.yml
+- name: backup postgresql database
+  hosts: postgres
+  become: true
+  gather_facts: true   # for ansible_date_time
+
+  vars:
+    # role default not visible here (the role is not used in this play)
+    backup_db_name: "{{ postgresql_db_name | default('voting_db') }}"
+    backup_file: "{{ backup_db_name }}_{{ ansible_date_time.iso8601_basic_short }}.sql"
+    backup_remote_path: "/tmp/{{ backup_file }}"
+    backup_local_dir: "{{ playbook_dir }}/../backups/"
+
+  tasks:
+    - name: dump the database on the server
+      community.postgresql.postgresql_db:
+        name: "{{ backup_db_name }}"
+        state: dump
+        target: "{{ backup_remote_path }}"
+      become_user: postgres   # peer authentication, no password
+
+    # pg_dump may return rc 0 on failure (see module doc)
+    - name: check the dump file
+      ansible.builtin.stat:
+        path: "{{ backup_remote_path }}"
+      register: backup_stat
+
+    - name: fail if the dump is missing or empty
+      ansible.builtin.assert:
+        that:
+          - backup_stat.stat.exists
+          - backup_stat.stat.size > 0
+        fail_msg: "Dump {{ backup_remote_path }} is missing or empty"
+
+    - name: copy the dump to the laptop
+      ansible.builtin.fetch:
+        src: "{{ backup_remote_path }}"
+        dest: "{{ backup_local_dir }}"
+        flat: true
+
+    - name: remove the dump from the server
+      ansible.builtin.file:
+        path: "{{ backup_remote_path }}"
+        state: absent

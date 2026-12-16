@@ -1,0 +1,7 @@
+---
+# Secrets for the postgresql role.
+# Not committed while in plain text (see hybrid/ansible/.gitignore).
+# Bonus step: choose a strong password, then
+#   ansible-vault encrypt inventories/group_vars/all/vault.yml
+# and remove this file from .gitignore so the encrypted version is committed.
+postgresql_db_password: postgres

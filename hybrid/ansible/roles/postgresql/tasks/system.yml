@@ -1,0 +1,9 @@
+# Applied now and written to sysctl_file, so it persists after a reboot
+- name: set kernel parameter vm.vfs_cache_pressure
+  ansible.posix.sysctl:
+    name: vm.vfs_cache_pressure
+    value: "{{ postgresql_vfs_cache_pressure }}"
+    sysctl_file: /etc/sysctl.d/90-postgresql.conf
+    sysctl_set: true
+    state: present
+    reload: true

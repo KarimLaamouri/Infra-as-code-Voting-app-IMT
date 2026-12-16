@@ -7,6 +7,12 @@ var express = require('express'),
     io = require('socket.io')(server);
 
 var port = process.env.PORT || 4000;
+// Same variable names as the course's worker image (POSTGRES_HOST/USERNAME/PASSWORD),
+// plus POSTGRES_DB. Fallbacks = the old hardcoded values (compose and k8s/ keep working).
+var dbHost = process.env.POSTGRES_HOST || "db";
+var dbUser = process.env.POSTGRES_USERNAME || "postgres";
+var dbPassword = process.env.POSTGRES_PASSWORD || "postgres";
+var dbName = process.env.POSTGRES_DB || "postgres";
 
 io.on('connection', function (socket) {
 
@@ -18,7 +24,7 @@ io.on('connection', function (socket) {
 });
 
 var pool = new Pool({
-  connectionString: 'postgres://postgres:postgres@db/postgres'
+  connectionString: `postgres://${dbUser}:${dbPassword}@${dbHost}/${dbName}`
 });
 
 async.retry(
