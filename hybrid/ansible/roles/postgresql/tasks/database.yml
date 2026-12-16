@@ -43,3 +43,11 @@
     param: listen_addresses
     value: "{{ postgresql_listen_addresses }}"
   notify: restart postgresql service
+
+# shared_buffers is allocated at server start: a restart is required
+- name: set shared_buffers from the VM memory
+  community.postgresql.postgresql_alter_system:
+    login_db: "{{ postgresql_db_name }}"
+    param: shared_buffers
+    value: "{{ postgresql_shared_buffers }}"
+  notify: restart postgresql service

@@ -1,6 +1,10 @@
 - name: install dependencies and run postgresql service
   ansible.builtin.import_tasks: install.yml
 
+# runs as root (sysctl), not as postgres
+- name: system tuning
+  ansible.builtin.import_tasks: system.yml
+
 - name: database operations
   ansible.builtin.import_tasks: database.yml
   become_user: postgres

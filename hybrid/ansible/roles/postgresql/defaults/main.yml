@@ -17,3 +17,11 @@ postgresql_hba_method: md5
 
 # Interfaces the server listens on (postgresql.conf, via ALTER SYSTEM)
 postgresql_listen_addresses: "0.0.0.0"
+
+# Kernel tuning (same value as GitLab)
+postgresql_vfs_cache_pressure: 90
+
+# shared_buffers = ratio of the total RAM (PostgreSQL docs: ~25% on a dedicated server).
+# ansible_facts['memtotal_mb'] needs gather_facts (on by default).
+postgresql_shared_buffers_ratio: 0.25
+postgresql_shared_buffers: "{{ (ansible_facts['memtotal_mb'] * postgresql_shared_buffers_ratio) | int }}MB"
