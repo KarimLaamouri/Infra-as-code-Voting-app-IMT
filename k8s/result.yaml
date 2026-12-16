@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: result
+  name: result
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: result
+  template:
+    metadata:
+      labels:
+        app: result
+    spec:
+      containers:
+      - image: europe-west3-docker.pkg.dev/voting-app-514716/voting-image/result:public
+        name: result
+        ports:
+        - containerPort: 4000
+          name: result-port
+          protocol: TCP
+        env:
+        - name: PORT
+          value: "4000"
+        resources:
+          limits:
+            cpu: 100m
+            memory: 128Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: result-port
+          initialDelaySeconds: 30
+          periodSeconds: 10
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: result
+  name: result
+spec:
+  ports:
+  - name: result
+    port: 80
+    protocol: TCP
+    targetPort: result-port
+  selector:
+    app: result
+  type: LoadBalancer
