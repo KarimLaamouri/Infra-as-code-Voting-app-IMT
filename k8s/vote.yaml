@@ -28,6 +28,13 @@ spec:
           requests:
             cpu: 100m
             memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: vote-port
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
 
 ---
 

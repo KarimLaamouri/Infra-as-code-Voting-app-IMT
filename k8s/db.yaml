@@ -21,6 +21,10 @@ metadata:
   name: db
 spec:
   replicas: 1
+  # Stop the old pod BEFORE starting the new one: two postgres must never share
+  # the same data directory (RWO = one node, not one pod).
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: db
@@ -29,6 +33,24 @@ spec:
       labels:
         app: db
     spec:
+      # Runs to completion BEFORE postgres starts: downloads the course healthcheck script.
+      initContainers:
+      - name: fetch-healthchecks
+        image: alpine:3.20        # its wget supports HTTPS
+        command:
+        - sh
+        - -c
+        - wget -q -O /healthchecks/postgres.sh https://gitlab.imt-atlantique.fr/login-nuage/healthchecks/-/raw/main/postgres.sh
+        volumeMounts:
+        - name: healthchecks
+          mountPath: /healthchecks
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 32Mi
       containers:
       - image: postgres:15-alpine
         name: postgres
@@ -50,10 +72,24 @@ spec:
         - name: db-storage
           mountPath: /var/lib/postgresql/data
           subPath: data
+        - name: healthchecks
+          mountPath: /healthchecks
+          readOnly: true
+        # postgres.sh: "SELECT 1" with psql on the pod IP, as POSTGRES_USER (default
+        # postgres) with PGPASSWORD=$POSTGRES_PASSWORD. Needs bash (present in this image).
+        livenessProbe:
+          exec:
+            command: ["bash", "/healthchecks/postgres.sh"]
+          initialDelaySeconds: 30   # first start on an empty disk runs initdb
+          periodSeconds: 10
+          timeoutSeconds: 5
       volumes:
       - name: db-storage
         persistentVolumeClaim:
           claimName: db-pvc
+      # Shared between the init container (writes the script) and postgres (runs it)
+      - name: healthchecks
+        emptyDir: {}
 
 ---
 

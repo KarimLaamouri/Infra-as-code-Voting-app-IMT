@@ -31,6 +31,12 @@ spec:
           requests:
             cpu: 100m
             memory: 128Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: result-port
+          initialDelaySeconds: 30
+          periodSeconds: 10
 
 ---
 
