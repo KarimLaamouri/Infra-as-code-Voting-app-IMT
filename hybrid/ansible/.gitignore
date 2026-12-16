@@ -1,2 +1,0 @@
-# Plain-text secrets: remove this line once the file is encrypted with ansible-vault
-inventories/group_vars/all/vault.yml

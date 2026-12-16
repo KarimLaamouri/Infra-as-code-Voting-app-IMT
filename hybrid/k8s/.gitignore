@@ -1,3 +1,0 @@
-# Kubernetes Secret with the db_user password: never committed
-# (a Secret manifest is only base64/plain text, not encrypted).
-db-secret.yaml
